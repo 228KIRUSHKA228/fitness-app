@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Мой профиль и очки</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #060814;
+      --card: #111827;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.15);
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --border: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #111827, #020617 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: linear-gradient(145deg, #020617 0%, #020617 45%, #0b1120 100%);
+      border-radius: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow:
+        0 24px 80px rgba(15, 23, 42, 0.9),
+        0 0 0 1px rgba(15, 23, 42, 0.8);
+      padding: 20px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .app-title h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .app-title span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      background: radial-gradient(circle at top left, #1e293b, #020617);
+      white-space: nowrap;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #111827, #020617);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .card-header h2 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .card-header span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .hero-main {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .hero-main-hello {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .hero-main-text {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .level-block {
+      border-radius: 16px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: radial-gradient(circle at top left, #020617, #020617 60%, #020617);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .level-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+    }
+
+    .level-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .level-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .level-points {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .level-points strong {
+      color: #e5e7eb;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      width: 0%;
+      transition: width 0.3s ease-out;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.7);
+    }
+
+    .progress-caption {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-card {
+      border-radius: 14px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: radial-gradient(circle at top left, #020617, #020617 60%, #020617);
+      padding: 8px 9px;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-title {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .stat-value {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .stat-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .footer-text {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .btn-main,
+    .btn-ghost {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: none;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-main {
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      color: #022c22;
+      font-weight: 600;
+    }
+
+    .btn-main:active {
+      transform: translateY(1px);
+      filter: brightness(0.95);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:active {
+      transform: translateY(1px);
+      filter: brightness(1.05);
+    }
+
+    .actions-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 520px) {
+      .app {
+        padding: 16px 14px 18px;
+        border-radius: 20px;
+      }
+      .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="app-title">
+        <h1>Мой профиль</h1>
+        <span>Уровень, очки и краткая сводка</span>
+      </div>
+      <div class="pill">
+        <span class="pill-dot"></span>
+        <span>Геймификация без наказаний</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Профиль</h2>
+          <span id="profileSubtitle">Данные берутся из онбординга</span>
+        </div>
+      </div>
+
+      <div class="hero-main">
+        <div class="hero-main-hello" id="helloText">Привет!</div>
+        <div class="hero-main-text" id="profileText">
+          Заполни профиль в онбординге, чтобы рекомендации и очки лучше отражали именно твой контекст.
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Фитнес-очки и уровень</h2>
+          <span>Очки начисляются за тренировки и питание</span>
+        </div>
+      </div>
+
+      <div class="level-block">
+        <div class="level-top">
+          <div>
+            <div class="level-title" id="levelTitle">Уровень 1 — Спокойный старт</div>
+            <div class="level-points">
+              Всего очков: <strong id="totalPoints">0</strong>
+            </div>
+          </div>
+          <div class="level-badge" id="levelBadge">0 / 100 до следующего уровня</div>
+        </div>
+
+        <div class="progress-bar">
+          <div class="progress-fill" id="levelProgress"></div>
+        </div>
+        <div class="progress-caption" id="levelCaption">
+          Каждая тренировка, приём пищи и шаги могут приносить очки. Это игра, а не суд.
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="stat-card">
+          <div class="stat-title">За тренировки</div>
+          <div class="stat-value" id="workoutPoints">0</div>
+          <div class="stat-sub" id="workoutSub">Очки за подходы и сохранённые тренировки.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">За питание</div>
+          <div class="stat-value" id="nutritionPoints">0</div>
+          <div class="stat-sub">Очки за зафиксированные блюда в дневнике питания.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Тренировок в истории</div>
+          <div class="stat-value" id="workoutCount">0</div>
+          <div class="stat-sub" id="workoutVolumeSub">Общий объём за всё время.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Последний день питания</div>
+          <div class="stat-value" id="lastNutritionDate">—</div>
+          <div class="stat-sub" id="lastNutritionSummary">Заполни дневник питания хотя бы один раз.</div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn-ghost" id="backToAppBtn">Назад в меню</button>
+        <button class="btn-main" id="toWorkoutBtn">К дневнику тренировок</button>
+      </div>
+    </section>
+
+    <div class="footer-text">
+      Очки — это просто способ отметить, что ты вкладываешься. <strong>Никаких штрафов, только плюсики за действия.</strong>
+    </div>
+  </div>
+
+  <script>
+    const PROFILE_KEY = "fitness-profile";
+    const POINTS_KEY = "fitness-points";
+    const WORKOUTS_KEY = "workout-history";
+    const NUTRITION_KEY = "nutrition-state";
+
+    function loadProfile() {
+      const raw = localStorage.getItem(PROFILE_KEY);
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch { return null; }
+    }
+
+    function loadPoints() {
+      const raw = localStorage.getItem(POINTS_KEY);
+      if (!raw) return { total: 0, workouts: 0, nutrition: 0 };
+      try {
+        const p = JSON.parse(raw) || {};
+        return {
+          total: p.total || 0,
+          workouts: p.workouts || 0,
+          nutrition: p.nutrition || 0,
+        };
+      } catch {
+        return { total: 0, workouts: 0, nutrition: 0 };
+      }
+    }
+
+    function loadWorkouts() {
+      const raw = localStorage.getItem(WORKOUTS_KEY);
+      if (!raw) return [];
+      try {
+        const data = JSON.parse(raw);
+        return Array.isArray(data) ? data : [];
+      } catch { return []; }
+    }
+
+    function loadNutrition() {
+      const raw = localStorage.getItem(NUTRITION_KEY);
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch { return null; }
+    }
+
+    // --- UI элементы ---
+    const helloText = document.getElementById("helloText");
+    const profileText = document.getElementById("profileText");
+
+    const levelTitle = document.getElementById("levelTitle");
+    const totalPointsEl = document.getElementById("totalPoints");
+    const levelBadge = document.getElementById("levelBadge");
+    const levelProgress = document.getElementById("levelProgress");
+    const levelCaption = document.getElementById("levelCaption");
+
+    const workoutPointsEl = document.getElementById("workoutPoints");
+    const nutritionPointsEl = document.getElementById("nutritionPoints");
+    const workoutCountEl = document.getElementById("workoutCount");
+    const workoutVolumeSub = document.getElementById("workoutVolumeSub");
+    const lastNutritionDateEl = document.getElementById("lastNutritionDate");
+    const lastNutritionSummaryEl = document.getElementById("lastNutritionSummary");
+
+    const backToAppBtn = document.getElementById("backToAppBtn");
+    const toWorkoutBtn = document.getElementById("toWorkoutBtn");
+
+    function initProfile() {
+      const profile = loadProfile();
+      if (profile && (profile.name || profile.goal || profile.activity)) {
+        const name = profile.name ? profile.name + "," : "Привет,";
+        helloText.textContent = `${name} это твой профиль.`;
+        let lines = [];
+
+        if (profile.goal) {
+          const goalMap = {
+            health: "Твоя цель — здоровье и самочувствие.",
+            fat_loss: "Твоя цель — мягкое снижение жира без крайностей.",
+            muscle_gain: "Твоя цель — набор силы и мышц.",
+            performance: "Твоя цель — выносливость и функциональность.",
+          };
+          lines.push(goalMap[profile.goal] || "");
+        }
+
+        if (profile.activity) {
+          const actMap = {
+            low: "Сейчас движений немного — дневники помогут мягко добавить активности.",
+            medium: "У тебя уже есть базовая активность — можно аккуратно наращивать нагрузку.",
+            high: "У тебя высокий уровень активности — трекер поможет структуировать усилия.",
+          };
+          lines.push(actMap[profile.activity] || "");
+        }
+
+        if (!lines.length) {
+          lines.push("Профиль можно дополнить в онбординге, чтобы рекомендации были точнее под тебя.");
+        }
+
+        profileText.textContent = lines.join(" ");
+      } else {
+        helloText.textContent = "Привет!";
+        profileText.textContent =
+          "Заполни профиль в онбординге, чтобы очки и прогресс читались через призму именно твоих целей и уровня.";
+      }
+    }
+
+    function initPointsAndLevel() {
+      const points = loadPoints();
+      totalPointsEl.textContent = points.total;
+      workoutPointsEl.textContent = points.workouts;
+      nutritionPointsEl.textContent = points.nutrition;
+
+      const level = Math.floor(points.total / 100) + 1;
+      const withinLevel = points.total % 100;
+      const toNext = 100 - withinLevel;
+      const percent = Math.min((withinLevel / 100) * 100, 100);
+
+      const levelNames = [
+        "Спокойный старт",
+        "Стабильный прогресс",
+        "Уверенный ритм",
+        "Системный подход",
+        "Продвинутая регулярность",
+      ];
+      const levelName = levelNames[Math.min(level - 1, levelNames.length - 1)];
+
+      levelTitle.textContent = `Уровень ${level} — ${levelName}`;
+      levelBadge.textContent = `${withinLevel} / 100 до следующего уровня`;
+      levelProgress.style.width = percent + "%";
+
+      if (points.total === 0) {
+        levelCaption.textContent =
+          "Начни с любого действия: сохрани тренировку или приём пищи — и первые очки уже твои.";
+      } else {
+        levelCaption.textContent =
+          "Очки ни за что не штрафуют. Это просто плюсики за действия — шаги, тренировки, питание.";
+      }
+    }
+
+    function initWorkoutStats() {
+      const workouts = loadWorkouts();
+      workoutCountEl.textContent = workouts.length;
+
+      if (!workouts.length) {
+        workoutVolumeSub.textContent = "Пока нет сохранённых тренировок.";
+        return;
+      }
+
+      let totalVolume = 0;
+      workouts.forEach((w) => {
+        w.exercises.forEach((ex) => {
+          ex.sets.forEach((set) => {
+            const wgt = Number(set.weight) || 0;
+            const reps = Number(set.reps) || 0;
+            totalVolume += wgt * reps;
+          });
+        });
+      });
+
+      workoutVolumeSub.textContent = `Общий объём за всё время: ${totalVolume} кг по всем упражнениям.`;
+    }
+
+    function initNutritionStats() {
+      const n = loadNutrition();
+      if (!n || !n.date) {
+        lastNutritionDateEl.textContent = "—";
+        lastNutritionSummaryEl.textContent = "Заполни дневник питания хотя бы один раз, чтобы здесь появилась сводка.";
+        return;
+      }
+
+      lastNutritionDateEl.textContent = n.date;
+
+      let totalCalories = 0;
+      Object.values(n.meals || {}).forEach((items) => {
+        (items || []).forEach((item) => {
+          totalCalories += Number(item.calories) || 0;
+        });
+      });
+
+      if (totalCalories === 0) {
+        lastNutritionSummaryEl.textContent =
+          "В этот день нет записанных калорий. Можно начать хотя бы с основных блюд.";
+      } else {
+        lastNutritionSummaryEl.textContent =
+          `В тот день ты зафиксировал(а) около ${totalCalories} ккал. Важно не число, а сама осознанность.`;
+      }
+    }
+
+    backToAppBtn.addEventListener("click", () => {
+      window.location.href = "app.html";
+    });
+
+    toWorkoutBtn.addEventListener("click", () => {
+      window.location.href = "workout.html";
+    });
+
+    (function init() {
+      initProfile();
+      initPointsAndLevel();
+      initWorkoutStats();
+      initNutritionStats();
+    })();
+  </script>
+</body>
+</html>

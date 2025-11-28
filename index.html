@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Фитнес-приложение — MVP</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #060814;
+      --card: #111827;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.15);
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --border: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #111827, #020617 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(145deg, #020617 0%, #020617 45%, #0b1120 100%);
+      border-radius: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow:
+        0 24px 80px rgba(15, 23, 42, 0.9),
+        0 0 0 1px rgba(15, 23, 42, 0.8);
+      padding: 20px 20px 22px;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .app-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .app-title h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .app-title span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      background: radial-gradient(circle at top left, #1e293b, #020617);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #111827, #020617);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 16px 16px 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-header h2 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .card-header span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .today-main {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .steps-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 999px;
+      background: conic-gradient(
+        from 270deg,
+        #22c55e var(--progress),
+        rgba(31, 41, 55, 0.8) 0
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow:
+        0 0 25px rgba(34, 197, 94, 0.4),
+        inset 0 0 30px rgba(15, 23, 42, 0.9);
+    }
+
+    .steps-circle::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: inherit;
+      background: radial-gradient(circle at top, #020617, #020617 60%, #020617);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .steps-info {
+      position: relative;
+      text-align: center;
+      z-index: 1;
+    }
+
+    .steps-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .steps-value {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .steps-goal {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .today-stats {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stat-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stat-line strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      width: 0%;
+      transition: width 0.5s ease-out;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.7);
+    }
+
+    .progress-caption {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: var(--text-muted);
+    }
+
+    .chip.primary {
+      background: var(--accent-soft);
+      border-color: rgba(34, 197, 94, 0.7);
+      color: #bbf7d0;
+    }
+
+    /* Блок ручного ввода шагов */
+    .manual-update {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(55, 65, 81, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .manual-title {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .manual-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .manual-row.quick {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .manual-input {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-main);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .manual-input::placeholder {
+      color: #4b5563;
+    }
+
+    .btn-main {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      color: #022c22;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-main:active {
+      transform: translateY(1px);
+      filter: brightness(0.95);
+    }
+
+    .quick-btn {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-muted);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .quick-btn:active {
+      transform: translateY(1px);
+      filter: brightness(1.1);
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .day {
+      text-align: center;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .day-label {
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .day-bar {
+      width: 100%;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .day-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      border-radius: inherit;
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+      height: 0%;
+      transition: height 0.4s ease-out;
+    }
+
+    .day-steps {
+      margin-top: 2px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .footer {
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+
+    .footer span strong {
+      color: #e5e7eb;
+      font-weight: 600;
+    }
+
+    .cta {
+      font-size: 11px;
+      color: #bbf7d0;
+    }
+
+    @media (max-width: 480px) {
+      .app {
+        padding: 16px 14px 18px;
+        border-radius: 20px;
+      }
+      .today-main {
+        gap: 10px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .steps-circle {
+        width: 96px;
+        height: 96px;
+        margin: 0 auto;
+      }
+      .steps-value {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="app-title">
+        <h1>Фитнес-дневник</h1>
+        <span id="todayDate">Сегодня</span>
+      </div>
+      <div class="pill">
+        <span class="pill-dot"></span>
+        <span>Фокус: здоровье</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Сегодня</h2>
+        <span id="dailyStatus">Цель: 10 000 шагов</span>
+      </div>
+
+      <div class="today-main">
+        <div class="steps-circle" id="stepsCircle">
+          <div class="steps-info">
+            <div class="steps-label">Шаги</div>
+            <div class="steps-value" id="stepsValue">0</div>
+            <div class="steps-goal" id="stepsGoal">из 10 000</div>
+          </div>
+        </div>
+
+        <div class="today-stats">
+          <div class="stat-line">
+            <span>Пройдено</span>
+            <strong id="distanceValue">0 км</strong>
+          </div>
+          <div class="stat-line">
+            <span>Активное время</span>
+            <strong id="activeMinutes">0 мин</strong>
+          </div>
+          <div class="stat-line">
+            <span>Сожжено ккал</span>
+            <strong id="calories">0 ккал</strong>
+          </div>
+
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-caption" id="progressText">
+            Прогресс: 0%
+          </div>
+
+          <div class="chips">
+            <div class="chip primary">Фокус на привычке</div>
+            <div class="chip">Без сравнения с другими</div>
+            <div class="chip">Только твой темп</div>
+          </div>
+
+          <div class="manual-update">
+            <div class="manual-title">Обновить шаги вручную</div>
+            <div class="manual-row">
+              <input
+                type="number"
+                min="0"
+                id="stepsInput"
+                class="manual-input"
+                placeholder="Например, 7500"
+              />
+              <button id="saveStepsBtn" class="btn-main">Сохранить</button>
+            </div>
+            <div class="manual-row quick">
+              <button class="quick-btn" data-add="500">+500</button>
+              <button class="quick-btn" data-add="1000">+1000</button>
+              <button class="quick-btn" data-add="2000">+2000</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Неделя</h2>
+        <span>Привычка формируется</span>
+      </div>
+
+      <div class="week-grid" id="weekGrid">
+        <!-- Дни недели заполним из JS -->
+      </div>
+    </section>
+
+    <div class="footer">
+      <span>Твой путь к здоровью: <strong>по шагу за раз</strong></span>
+      <span class="cta">Дальше добавим реальные данные ☺</span>
+    </div>
+  </div>
+
+  <script>
+    const dailyGoal = 10000;
+    const STORAGE_KEY = "fitness-current-steps";
+
+    // Загружаем сохранённое значение шагов или дефолт 6340
+    let currentSteps = (() => {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      const n = parseInt(stored, 10);
+      if (!isNaN(n) && n >= 0) return n;
+      return 6340;
+    })();
+
+    const weekData = [
+      { label: "ПН", steps: 5200 },
+      { label: "ВТ", steps: 8100 },
+      { label: "СР", steps: 10320 },
+      { label: "ЧТ", steps: 4200 },
+      { label: "ПТ", steps: 6340 },
+      { label: "СБ", steps: 8900 },
+      { label: "ВС", steps: 7100 },
+    ];
+
+    // Обновляем дату "Сегодня"
+    const todayDateEl = document.getElementById("todayDate");
+    const today = new Date();
+    const formatter = new Intl.DateTimeFormat("ru-RU", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    });
+    todayDateEl.textContent = formatter.format(today);
+
+    const stepsValueEl = document.getElementById("stepsValue");
+    const stepsGoalEl = document.getElementById("stepsGoal");
+    const distanceValueEl = document.getElementById("distanceValue");
+    const activeMinutesEl = document.getElementById("activeMinutes");
+    const caloriesEl = document.getElementById("calories");
+    const progressFillEl = document.getElementById("progressFill");
+    const progressTextEl = document.getElementById("progressText");
+    const stepsCircleEl = document.getElementById("stepsCircle");
+    const dailyStatusEl = document.getElementById("dailyStatus");
+    const stepsInputEl = document.getElementById("stepsInput");
+
+    function calculateMetrics(steps) {
+      const distanceKm = steps / 1300; // грубая оценка: 1300 шагов ≈ 1 км
+      const activeMin = Math.round(steps / 120); // 120 шагов в минуту
+      const calories = Math.round(steps * 0.04); // условно 0.04 ккал за шаг
+      return { distanceKm, activeMin, calories };
+    }
+
+    function updateDailyUI(steps) {
+      const { distanceKm, activeMin, calories } = calculateMetrics(steps);
+      const progress = Math.min((steps / dailyGoal) * 100, 100);
+      const progressRounded = Math.round(progress);
+
+      stepsValueEl.textContent = steps.toLocaleString("ru-RU");
+      stepsGoalEl.textContent = "из " + dailyGoal.toLocaleString("ru-RU");
+      distanceValueEl.textContent = distanceKm.toFixed(1) + " км";
+      activeMinutesEl.textContent = activeMin + " мин";
+      caloriesEl.textContent = calories + " ккал";
+
+      progressFillEl.style.width = progressRounded + "%";
+      progressTextEl.textContent = "Прогресс: " + progressRounded + "%";
+      stepsCircleEl.style.setProperty("--progress", progressRounded + "%");
+
+      if (progressRounded >= 100) {
+        dailyStatusEl.textContent = "Цель на сегодня выполнена 🎉";
+      } else if (progressRounded >= 60) {
+        dailyStatusEl.textContent = "Ещё немного — почти у цели";
+      } else {
+        dailyStatusEl.textContent = "Спокойный день, двигаемся в своём темпе";
+      }
+    }
+
+    // Инициализация
+    updateDailyUI(currentSteps);
+    stepsInputEl.value = currentSteps;
+
+    // Обработчик кнопки "Сохранить"
+    document.getElementById("saveStepsBtn").addEventListener("click", () => {
+      const value = parseInt(stepsInputEl.value, 10);
+      if (isNaN(value) || value < 0) {
+        alert("Введи корректное количество шагов (0 или больше).");
+        return;
+      }
+      currentSteps = value;
+      localStorage.setItem(STORAGE_KEY, String(currentSteps));
+      updateDailyUI(currentSteps);
+    });
+
+    // Быстрые кнопки +500 / +1000 / +2000
+    document.querySelectorAll(".quick-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const add = parseInt(btn.dataset.add, 10) || 0;
+        currentSteps = Math.max(0, currentSteps + add);
+        localStorage.setItem(STORAGE_KEY, String(currentSteps));
+        stepsInputEl.value = currentSteps;
+        updateDailyUI(currentSteps);
+      });
+    });
+
+    // Заполняем неделю (пока статично, как раньше)
+    const weekGrid = document.getElementById("weekGrid");
+    const maxSteps = Math.max(...weekData.map((d) => d.steps), dailyGoal);
+
+    weekData.forEach((day) => {
+      const dayEl = document.createElement("div");
+      dayEl.className = "day";
+
+      const labelEl = document.createElement("div");
+      labelEl.className = "day-label";
+      labelEl.textContent = day.label;
+
+      const barEl = document.createElement("div");
+      barEl.className = "day-bar";
+
+      const fillEl = document.createElement("div");
+      fillEl.className = "day-fill";
+
+      const height = Math.min((day.steps / maxSteps) * 100, 100);
+      fillEl.style.height = height + "%";
+
+      const stepsEl = document.createElement("div");
+      stepsEl.className = "day-steps";
+      stepsEl.textContent = Math.round(day.steps / 1000) + "k";
+
+      barEl.appendChild(fillEl);
+      dayEl.appendChild(labelEl);
+      dayEl.appendChild(barEl);
+      dayEl.appendChild(stepsEl);
+
+      weekGrid.appendChild(dayEl);
+    });
+  </script>
+</body>
+</html>

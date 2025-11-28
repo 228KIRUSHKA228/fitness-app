@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Дневник питания</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #060814;
+      --card: #111827;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.15);
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --border: #1f2937;
+      --danger: #f97373;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #111827, #020617 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 980px;
+      background: linear-gradient(145deg, #020617 0%, #020617 45%, #0b1120 100%);
+      border-radius: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow:
+        0 24px 80px rgba(15, 23, 42, 0.9),
+        0 0 0 1px rgba(15, 23, 42, 0.8);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .app-title h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .app-title span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      background: radial-gradient(circle at top left, #1e293b, #020617);
+      white-space: nowrap;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr);
+      gap: 12px;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #111827, #020617);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .card-header h2 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .card-header span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      font-size: 10px;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.95);
+      white-space: nowrap;
+    }
+
+    .badge.primary {
+      background: var(--accent-soft);
+      border-color: rgba(34, 197, 94, 0.7);
+      color: #bbf7d0;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 90px;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      padding: 6px 10px;
+      color: var(--text-main);
+      font-size: 12px;
+      outline: none;
+      min-width: 0;
+    }
+
+    input::placeholder {
+      color: #4b5563;
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    .btn-main,
+    .btn-ghost {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: none;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-main {
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      color: #022c22;
+      font-weight: 600;
+    }
+
+    .btn-main:active {
+      transform: translateY(1px);
+      filter: brightness(0.95);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:active {
+      transform: translateY(1px);
+      filter: brightness(1.05);
+    }
+
+    .summary-block {
+      border-radius: 14px;
+      border: 1px dashed rgba(55, 65, 81, 0.9);
+      padding: 8px 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .summary-top strong {
+      color: #e5e7eb;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      margin-top: 4px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      width: 0%;
+      transition: width 0.3s ease-out;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.7);
+    }
+
+    .progress-caption {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .meals {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .meal-card {
+      border-radius: 14px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: radial-gradient(circle at top left, #020617, #020617 55%, #020617);
+      padding: 9px 9px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .meal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meal-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meal-title strong {
+      font-size: 13px;
+    }
+
+    .meal-title span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .tag {
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
+    .dish-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dish-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) repeat(4, 70px) 22px;
+      gap: 4px;
+      align-items: center;
+      font-size: 11px;
+    }
+
+    .dish-row input {
+      width: 100%;
+      padding: 4px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-main);
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .dish-row input.dish-name {
+      text-align: left;
+    }
+
+    .dish-delete {
+      border: none;
+      background: transparent;
+      color: #4b5563;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .dish-delete:hover {
+      color: var(--danger);
+    }
+
+    .meal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .meal-footer strong {
+      color: #e5e7eb;
+    }
+
+    .hint {
+      font-size: 10px;
+      color: var(--text-muted);
+      opacity: 0.9;
+    }
+
+    .footer {
+      margin-top: 4px;
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tips {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tips ul {
+      padding-left: 16px;
+    }
+
+    .tips li {
+      margin-bottom: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app {
+        padding: 16px 14px 18px;
+        border-radius: 20px;
+      }
+      .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="app-title">
+        <h1>Дневник питания</h1>
+        <span id="dateLabel">Сегодня</span>
+      </div>
+      <div class="pill">
+        <span class="pill-dot"></span>
+        <span>Осознанное питание без фанатизма</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Левая колонка: приёмы пищи -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Питание за день</h2>
+            <span>Фиксируй основные приёмы пищи, а не каждую крошку</span>
+          </div>
+          <span class="badge primary">Главное — регулярность</span>
+        </div>
+
+        <div class="summary-block">
+          <div class="summary-top">
+            <span>Всего калорий: <strong id="totalCalories">0 ккал</strong></span>
+            <span>Цель: <strong><span id="targetLabel">2000</span> ккал</strong></span>
+          </div>
+          <div class="summary-top">
+            <span>Б: <strong id="totalProtein">0 г</strong></span>
+            <span>Ж: <strong id="totalFat">0 г</strong></span>
+            <span>У: <strong id="totalCarbs">0 г</strong></span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="caloriesProgress"></div>
+          </div>
+          <div class="progress-caption" id="progressCaption">0% от цели — спокойный старт.</div>
+        </div>
+
+        <div class="meals" id="mealsContainer">
+          <!-- Заполняется скриптом -->
+        </div>
+
+        <div class="hint">
+          Не обязательно попадать точно в цель по калориям. Важнее видеть общую картину по дню.
+        </div>
+      </section>
+
+      <!-- Правая колонка: быстрый ввод + памятка -->
+      <aside>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Быстрое добавление блюда</h2>
+              <span>Записывай только то, что реально важно</span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <span class="field-label">Приём пищи</span>
+            <select id="quickMealSelect">
+              <option value="breakfast">Завтрак</option>
+              <option value="lunch">Обед</option>
+              <option value="dinner">Ужин</option>
+              <option value="snacks">Перекусы</option>
+            </select>
+          </div>
+
+          <div class="field-row">
+            <span class="field-label">Блюдо</span>
+            <input type="text" id="quickName" placeholder="Например, омлет с овощами" />
+          </div>
+
+          <div class="field-row">
+            <span class="field-label">Ккал</span>
+            <input type="number" id="quickCalories" min="0" step="1" placeholder="300" />
+          </div>
+
+          <div class="field-row">
+            <span class="field-label">Б / Ж / У</span>
+            <input type="number" id="quickProtein" min="0" step="1" placeholder="20" style="max-width:70px;" />
+            <input type="number" id="quickFat" min="0" step="1" placeholder="10" style="max-width:70px;" />
+            <input type="number" id="quickCarbs" min="0" step="1" placeholder="15" style="max-width:70px;" />
+          </div>
+
+          <div class="field-row" style="justify-content: space-between;">
+            <span class="hint">Точные цифры не обязательны. Можно заполнять только калории.</span>
+            <button class="btn-main" id="addQuickDishBtn">Добавить</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Цель по калориям</h2>
+              <span>Просто ориентир, а не строгая норма</span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <span class="field-label">Цель, ккал</span>
+            <input type="number" id="targetInput" min="800" max="5000" step="50" placeholder="2000" />
+          </div>
+          <div class="field-row" style="justify-content:flex-end;">
+            <button class="btn-ghost" id="saveTargetBtn">Сохранить цель</button>
+          </div>
+
+          <div class="tips">
+            <div>Несколько мягких принципов:</div>
+            <ul>
+              <li>Смотри на питание по неделе, а не по одному дню.</li>
+              <li>Фокус на регулярных приёмах пищи и базовом балансе, а не на идеальных цифрах.</li>
+              <li>Записывай хотя бы основные блюда — этого уже достаточно, чтобы увидеть картину.</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="footer">
+      <span>Этот дневник — не про запреты, а про ясность. <strong>Фиксируй, наблюдай, корректируй мягко.</strong></span>
+      <span class="hint">Позже можно добавить историю по дням и связь с дневником шагов и тренировок.</span>
+    </div>
+  </div>
+
+  <script>
+    const NUTRITION_STATE_KEY = "nutrition-state";
+    const POINTS_KEY = "fitness-points";
+
+    // --- Очки ---
+    function loadPoints() {
+      const raw = localStorage.getItem(POINTS_KEY);
+      if (!raw) return { total: 0, workouts: 0, nutrition: 0 };
+      try {
+        const p = JSON.parse(raw) || {};
+        return {
+          total: p.total || 0,
+          workouts: p.workouts || 0,
+          nutrition: p.nutrition || 0,
+        };
+      } catch {
+        return { total: 0, workouts: 0, nutrition: 0 };
+      }
+    }
+
+    function savePoints(p) {
+      localStorage.setItem(POINTS_KEY, JSON.stringify(p));
+    }
+
+    function addPoints(source, amount) {
+      if (!amount || amount <= 0) return;
+      const p = loadPoints();
+      p.total += amount;
+      if (source === "nutrition") {
+        p.nutrition = (p.nutrition || 0) + amount;
+      } else if (source === "workouts") {
+        p.workouts = (p.workouts || 0) + amount;
+      }
+      savePoints(p);
+    }
+
+    const dateLabel = document.getElementById("dateLabel");
+    const today = new Date();
+    const isoDate = today.toISOString().slice(0, 10);
+    const formatter = new Intl.DateTimeFormat("ru-RU", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    });
+    dateLabel.textContent = formatter.format(today);
+
+    const mealsConfig = [
+      { id: "breakfast", title: "Завтрак", subtitle: "Старт дня", tag: "утро" },
+      { id: "lunch", title: "Обед", subtitle: "Основной приём пищи", tag: "середина дня" },
+      { id: "dinner", title: "Ужин", subtitle: "Спокойное завершение", tag: "вечер" },
+      { id: "snacks", title: "Перекусы", subtitle: "Перекусы и напитки", tag: "дополнительно" },
+    ];
+
+    function defaultState() {
+      return {
+        date: isoDate,
+        targetCalories: 2000,
+        meals: {
+          breakfast: [],
+          lunch: [],
+          dinner: [],
+          snacks: [],
+        },
+      };
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(NUTRITION_STATE_KEY);
+      if (!raw) return defaultState();
+      try {
+        const state = JSON.parse(raw);
+        if (!state || state.date !== isoDate) return defaultState();
+        const base = defaultState();
+        return {
+          date: isoDate,
+          targetCalories: state.targetCalories || base.targetCalories,
+          meals: Object.assign({}, base.meals, state.meals || {}),
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(NUTRITION_STATE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadState();
+
+    const mealsContainer = document.getElementById("mealsContainer");
+    const totalCaloriesEl = document.getElementById("totalCalories");
+    const totalProteinEl = document.getElementById("totalProtein");
+    const totalFatEl = document.getElementById("totalFat");
+    const totalCarbsEl = document.getElementById("totalCarbs");
+    const targetLabelEl = document.getElementById("targetLabel");
+    const caloriesProgressEl = document.getElementById("caloriesProgress");
+    const progressCaptionEl = document.getElementById("progressCaption");
+
+    const quickMealSelect = document.getElementById("quickMealSelect");
+    const quickName = document.getElementById("quickName");
+    const quickCalories = document.getElementById("quickCalories");
+    const quickProtein = document.getElementById("quickProtein");
+    const quickFat = document.getElementById("quickFat");
+    const quickCarbs = document.getElementById("quickCarbs");
+    const addQuickDishBtn = document.getElementById("addQuickDishBtn");
+
+    const targetInput = document.getElementById("targetInput");
+    const saveTargetBtn = document.getElementById("saveTargetBtn");
+
+    function renderMeals() {
+      mealsContainer.innerHTML = "";
+
+      mealsConfig.forEach((meal) => {
+        const items = state.meals[meal.id] || [];
+        let mealCalories = 0;
+        let mealProtein = 0;
+        let mealFat = 0;
+        let mealCarbs = 0;
+
+        items.forEach((item) => {
+          const c = Number(item.calories) || 0;
+          const p = Number(item.protein) || 0;
+          const f = Number(item.fat) || 0;
+          const g = Number(item.carbs) || 0;
+          mealCalories += c;
+          mealProtein += p;
+          mealFat += f;
+          mealCarbs += g;
+        });
+
+        const card = document.createElement("div");
+        card.className = "meal-card";
+        card.dataset.mealId = meal.id;
+
+        const header = document.createElement("div");
+        header.className = "meal-header";
+
+        const titleBlock = document.createElement("div");
+        titleBlock.className = "meal-title";
+        const strong = document.createElement("strong");
+        strong.textContent = meal.title;
+        const sub = document.createElement("span");
+        sub.textContent = meal.subtitle;
+        titleBlock.appendChild(strong);
+        titleBlock.appendChild(sub);
+
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = meal.tag;
+
+        header.appendChild(titleBlock);
+        header.appendChild(tag);
+        card.appendChild(header);
+
+        const dishList = document.createElement("div");
+        dishList.className = "dish-list";
+
+        items.forEach((item, index) => {
+          const row = document.createElement("div");
+          row.className = "dish-row";
+          row.dataset.mealId = meal.id;
+          row.dataset.index = index;
+
+          const nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.placeholder = "Блюдо";
+          nameInput.className = "dish-name";
+          nameInput.value = item.name || "";
+
+          const cInput = document.createElement("input");
+          cInput.type = "number";
+          cInput.placeholder = "ккал";
+          cInput.className = "dish-calories";
+          cInput.value = item.calories ?? "";
+
+          const pInput = document.createElement("input");
+          pInput.type = "number";
+          pInput.placeholder = "Б";
+          pInput.className = "dish-protein";
+          pInput.value = item.protein ?? "";
+
+          const fInput = document.createElement("input");
+          fInput.type = "number";
+          fInput.placeholder = "Ж";
+          fInput.className = "dish-fat";
+          fInput.value = item.fat ?? "";
+
+          const gInput = document.createElement("input");
+          gInput.type = "number";
+          gInput.placeholder = "У";
+          gInput.className = "dish-carbs";
+          gInput.value = item.carbs ?? "";
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "dish-delete";
+          delBtn.innerHTML = "&times;";
+
+          row.appendChild(nameInput);
+          row.appendChild(cInput);
+          row.appendChild(pInput);
+          row.appendChild(fInput);
+          row.appendChild(gInput);
+          row.appendChild(delBtn);
+          dishList.appendChild(row);
+        });
+
+        card.appendChild(dishList);
+
+        const footer = document.createElement("div");
+        footer.className = "meal-footer";
+
+        const stats = document.createElement("div");
+        stats.innerHTML = `Итого: <strong>${mealCalories} ккал</strong> — Б: <strong>${mealProtein} г</strong>, Ж: <strong>${mealFat} г</strong>, У: <strong>${mealCarbs} г</strong>`;
+
+        const addBtn = document.createElement("button");
+        addBtn.className = "btn-ghost";
+        addBtn.textContent = "Добавить блюдо";
+        addBtn.dataset.action = "add-dish";
+        addBtn.dataset.mealId = meal.id;
+
+        footer.appendChild(stats);
+        footer.appendChild(addBtn);
+        card.appendChild(footer);
+
+        mealsContainer.appendChild(card);
+      });
+
+      updateSummary();
+    }
+
+    function updateSummary() {
+      let totalCalories = 0;
+      let totalProtein = 0;
+      let totalFat = 0;
+      let totalCarbs = 0;
+
+      Object.values(state.meals).forEach((items) => {
+        items.forEach((item) => {
+          const c = Number(item.calories) || 0;
+          const p = Number(item.protein) || 0;
+          const f = Number(item.fat) || 0;
+          const g = Number(item.carbs) || 0;
+          totalCalories += c;
+          totalProtein += p;
+          totalFat += f;
+          totalCarbs += g;
+        });
+      });
+
+      totalCaloriesEl.textContent = totalCalories + " ккал";
+      totalProteinEl.textContent = totalProtein + " г";
+      totalFatEl.textContent = totalFat + " г";
+      totalCarbsEl.textContent = totalCarbs + " г";
+
+      const target = state.targetCalories || 2000;
+      targetLabelEl.textContent = target;
+      const ratio = Math.min((totalCalories / target) * 100, 160);
+      caloriesProgressEl.style.width = Math.min(ratio, 100) + "%";
+
+      const percent = Math.round((totalCalories / target) * 100);
+      let text = percent + "% от цели — ";
+      if (percent < 60) text += "спокойный день, можно добавить еды.";
+      else if (percent <= 110) text += "примерно в нужном диапазоне.";
+      else text += "выше цели, ничего страшного — важна неделя, а не один день.";
+      progressCaptionEl.textContent = text;
+    }
+
+    mealsContainer.addEventListener("click", (e) => {
+      const addBtn = e.target.closest("button[data-action='add-dish']");
+      const delBtn = e.target.closest(".dish-delete");
+
+      if (addBtn) {
+        const mealId = addBtn.dataset.mealId;
+        state.meals[mealId].push({
+          name: "",
+          calories: "",
+          protein: "",
+          fat: "",
+          carbs: "",
+        });
+        saveState();
+        renderMeals();
+      }
+
+      if (delBtn) {
+        const row = delBtn.closest(".dish-row");
+        if (!row) return;
+        const mealId = row.dataset.mealId;
+        const index = Number(row.dataset.index);
+        state.meals[mealId].splice(index, 1);
+        saveState();
+        renderMeals();
+      }
+    });
+
+    mealsContainer.addEventListener("input", (e) => {
+      const row = e.target.closest(".dish-row");
+      if (!row) return;
+      const mealId = row.dataset.mealId;
+      const index = Number(row.dataset.index);
+      const item = state.meals[mealId][index];
+      if (!item) return;
+
+      if (e.target.classList.contains("dish-name")) {
+        item.name = e.target.value;
+      } else if (e.target.classList.contains("dish-calories")) {
+        item.calories = e.target.value;
+      } else if (e.target.classList.contains("dish-protein")) {
+        item.protein = e.target.value;
+      } else if (e.target.classList.contains("dish-fat")) {
+        item.fat = e.target.value;
+      } else if (e.target.classList.contains("dish-carbs")) {
+        item.carbs = e.target.value;
+      }
+
+      saveState();
+      updateSummary();
+    });
+
+    // Быстрое добавление блюда + очки
+    addQuickDishBtn.addEventListener("click", () => {
+      const mealId = quickMealSelect.value;
+      const name = quickName.value.trim();
+      const calories = quickCalories.value;
+      const protein = quickProtein.value;
+      const fat = quickFat.value;
+      const carbs = quickCarbs.value;
+
+      if (!name && !calories) {
+        alert("Введи хотя бы название или калории блюда.");
+        return;
+      }
+
+      state.meals[mealId].push({
+        name,
+        calories,
+        protein,
+        fat,
+        carbs,
+      });
+
+      // Очки: 2 за зафиксированное блюдо
+      addPoints("nutrition", 2);
+
+      quickName.value = "";
+      quickCalories.value = "";
+      quickProtein.value = "";
+      quickFat.value = "";
+      quickCarbs.value = "";
+
+      saveState();
+      renderMeals();
+    });
+
+    // Цель по калориям
+    targetInput.value = state.targetCalories || "";
+    saveTargetBtn.addEventListener("click", () => {
+      const value = Number(targetInput.value);
+      if (!value || value < 800 || value > 5000) {
+        alert("Введи цель в диапазоне примерно от 800 до 5000 ккал.");
+        return;
+      }
+      state.targetCalories = value;
+      saveState();
+      updateSummary();
+    });
+
+    // Инициализация
+    renderMeals();
+  </script>
+</body>
+</html>
+
